@@ -1,0 +1,35 @@
+# Existing-functionality stabilization
+
+- Status: In progress
+- Approved: 2026-09-08
+- Baseline: `c7c98d9d8a6545d092a282367888fa1dfb3afda5`, clean main.
+- Goal: Keep existing workflows dependable during asynchronous saves and animations.
+
+## Approved scope and acceptance
+
+1. Studio saves confirm the submitted snapshot, preserve newer edits as dirty, reject overlapping submissions, and never apply a response to another editing context. Save + next advances only without newer unsaved edits.
+2. Reset/new-session transitions invalidate old animation callbacks. Rapid actions cannot reapply decisions or stale Browse navigation to a new session.
+3. npm, Task, and CI share checks including Studio JavaScript linting and Python maintenance tests. Reconcile completion status and multipart-contract documentation.
+4. Focused regression tests, canonical checks, and local browser verification pass. Preserve bilingual cards, local state, Build/Browse gestures, source conflict handling, and explicit artwork promotion.
+
+## Non-goals and authority
+
+No new features, dependencies, providers, paid API calls, catalog cache, framework migration, or changes to production figure content. Repository instructions authorize direct main commits/pushes and automatic Pages publication; they take precedence over the generic upgrade skill's branch workflow. Do not monitor deployment routinely.
+
+## Stages
+
+1. In progress: Studio save coordination and regression coverage.
+2. Pending: App action lifetime and regression coverage.
+3. Pending: Shared validation and documentation reconciliation.
+
+## Validation
+
+Baseline: npm check passed (82 tests / 26 files and PWA build); 22 Python tests passed. Isolated source execution reproduced loss of typing during save and a decision applied after reset. Browser validation remains pending.
+
+## Blockers
+
+None. Escalate only if required behavior falls outside this approved scope or an external constraint prevents safe progress.
+
+## Next action
+
+Implement and verify draft-safe Studio saving.

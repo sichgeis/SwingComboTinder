@@ -2,6 +2,18 @@
 
 This file is the compact current-work surface for Swing Thing. Detailed accepted behavior belongs in an approved specification under [`specs/`](specs/); implemented behavior remains authoritative in source code and tests.
 
+## Existing-functionality stabilization
+
+- Status: In progress
+- Approved: 2026-09-08
+- Goal: Preserve edits and session intent across asynchronous UI actions and make local/CI validation consistent.
+- Scope: Draft-safe Studio saves, stale app-action cancellation, focused regression tests, Studio JavaScript linting, Python checks in CI, and documentation reconciliation.
+- Non-goals: No new product features, providers, dependencies, framework migration, catalog caching, or paid generation.
+- Specification: [`specs/existing-functionality-stabilization.md`](specs/existing-functionality-stabilization.md)
+- Progress: Approved assessment; clean baseline `c7c98d9` on main.
+- Validation: Baseline npm check: 82 tests; Python: 22 tests; two UI state failures reproduced in isolation.
+- Next action: Implement and verify draft-safe Studio saving.
+
 ## Dance Card Studio synchronization repair
 
 - Status: Done
