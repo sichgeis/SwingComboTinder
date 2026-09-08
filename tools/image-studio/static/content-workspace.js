@@ -1,3 +1,5 @@
+import { createContentSaveCoordinator } from "./content-save.js";
+
 export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSaved }) => {
   const LAST_FIGURE_KEY = "swing-thing-studio:last-content-figure";
   const LIBRARY_WIDTH_KEY = "swing-thing-studio:library-width";
@@ -6,6 +8,7 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
   const MAX_LIBRARY_WIDTH = 480;
   const contentState = {
     activeContentId: null,
+    editingContext: 0,
     content: null,
     metadataOptions: null,
     originalContent: "",
@@ -21,6 +24,12 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
     openSections: new Set(["Basics"]),
     restoreAttempted: false
   };
+
+  const saves = createContentSaveCoordinator(contentState, (body) => request("/api/figure-content", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body)
+  }));
 
   const contentWorkspace = document.querySelector("#content-workspace");
   const figureLibrary = document.querySelector(".figure-library");
@@ -287,8 +296,8 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
       field.querySelector(".field-error").textContent = issue.message;
     }
     const dirty = contentIsDirty();
-    contentSave.disabled = !dirty || issues.length > 0;
-    contentSaveNext.disabled = !dirty || issues.length > 0;
+    contentSave.disabled = saves.isSaving() || !dirty || issues.length > 0;
+    contentSaveNext.disabled = saves.isSaving() || !dirty || issues.length > 0;
   };
 
   const updateContentHeader = () => {
@@ -301,8 +310,8 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
       ? `${issueCount} validation issue${issueCount === 1 ? "" : "s"}`
       : dirty ? "Unsaved changes" : "Saved source";
     setStateLabel(contentDirty, stateMessage, issueCount > 0 ? "invalid" : dirty ? "dirty" : "saved");
-    contentSave.disabled = !dirty || issueCount > 0;
-    contentSaveNext.disabled = !dirty || issueCount > 0;
+    contentSave.disabled = saves.isSaving() || !dirty || issueCount > 0;
+    contentSaveNext.disabled = saves.isSaving() || !dirty || issueCount > 0;
     contentRevert.disabled = !dirty;
     renderContentList();
   };
@@ -405,6 +414,7 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
   };
 
   const applyLoadedFigure = (id, loaded, resetSections = true) => {
+    contentState.editingContext += 1;
     contentState.activeContentId = id;
     sessionStorage.setItem(LAST_FIGURE_KEY, id);
     contentState.content = loaded.content;
@@ -669,37 +679,47 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
 
   contentForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!contentState.content || !contentState.activeContentId || !contentIsDirty()) return;
+    if (saves.isSaving() || !contentState.content || !contentState.activeContentId || !contentIsDirty()) return;
     const advance = event.submitter?.dataset.saveNext === "true";
     const visible = visibleFigures();
     const currentIndex = visible.findIndex(({ id }) => id === contentState.activeContentId);
     const nextId = currentIndex >= 0 ? visible[currentIndex + 1]?.id : undefined;
-    contentSave.disabled = true;
-    contentSaveNext.disabled = true;
+    const pending = saves.save();
+    updateContentHeader();
     contentMessage.className = "content-message";
     contentMessage.textContent = "Validating and saving…";
-    try {
-      const saved = await request("/api/figure-content", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: contentState.activeContentId, revision: contentState.contentRevision, content: contentState.content })
-      });
-      contentState.content = saved.content;
-      contentState.contentRevision = saved.revision;
-      contentState.originalContent = JSON.stringify(saved.content);
-      contentState.contentIssues = [];
-      contentMessage.className = "content-message success";
-      contentMessage.textContent = "Figure saved atomically.";
-      renderContentFields();
-      updateContentHeader();
-      await onSaved(contentState.activeContentId);
-      await requestPreview();
-      if (advance && nextId) await loadFigureContent(nextId);
-    } catch (error) {
+    const result = await pending;
+    if (!result) return;
+    updateContentHeader();
+    if (result.error) {
+      if (!result.applied) return;
+      const error = result.error;
       contentMessage.className = "content-message error";
       contentMessage.textContent = error.status === 409 ? `${error.message} Your draft is still here.` : error.message;
       applyContentIssues(error.issues || []);
       updateContentHeader();
+      return;
+    }
+    if (result.applied) {
+      contentMessage.className = "content-message success";
+      contentMessage.textContent = result.unchanged
+        ? "Figure saved atomically."
+        : "Submitted version saved. Newer edits are still unsaved.";
+      // Avoid replacing focused inputs and their caret while the user is typing.
+      if (result.unchanged) renderContentFields();
+      updateContentHeader();
+    }
+    try {
+      await onSaved(result.id);
+      if (!result.applied || contentState.activeContentId !== result.id) return;
+      await requestPreview();
+      if (advance && nextId && contentState.activeContentId === result.id && !contentIsDirty()) {
+        await loadFigureContent(nextId);
+      }
+    } catch (error) {
+      if (contentState.activeContentId !== result.id) return;
+      contentMessage.className = "content-message error";
+      contentMessage.textContent = `Saved, but refresh failed: ${error.message}`;
     }
   });
 

@@ -18,13 +18,13 @@ No new features, dependencies, providers, paid API calls, catalog cache, framewo
 
 ## Stages
 
-1. In progress: Studio save coordination and regression coverage.
-2. Pending: App action lifetime and regression coverage.
+1. Completed: Studio save coordination and regression coverage.
+2. In progress: App action lifetime and regression coverage.
 3. Pending: Shared validation and documentation reconciliation.
 
 ## Validation
 
-Baseline: npm check passed (82 tests / 26 files and PWA build); 22 Python tests passed. Isolated source execution reproduced loss of typing during save and a decision applied after reset. Browser validation remains pending.
+Baseline: npm check passed (82 tests / 26 files and PWA build); 22 Python tests passed. Isolated source execution reproduced loss of typing during save and a decision applied after reset. Stage 1: npm check passed (88 tests / 27 files and PWA build). Six coordinator regressions cover typing, normalization, context switches, overlapping saves, and conflicts. Real isolated Studio browser validation with 1200 ms network latency preserved newer typing and stayed on Save + next; saving again persisted the new text and advanced. Temporary repository copy, no real content changes or image generation.
 
 ## Blockers
 
@@ -32,4 +32,4 @@ None. Escalate only if required behavior falls outside this approved scope or an
 
 ## Next action
 
-Implement and verify draft-safe Studio saving.
+Implement and verify app action lifetime.

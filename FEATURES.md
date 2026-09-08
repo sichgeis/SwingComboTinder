@@ -10,9 +10,9 @@ This file is the compact current-work surface for Swing Thing. Detailed accepted
 - Scope: Draft-safe Studio saves, stale app-action cancellation, focused regression tests, Studio JavaScript linting, Python checks in CI, and documentation reconciliation.
 - Non-goals: No new product features, providers, dependencies, framework migration, catalog caching, or paid generation.
 - Specification: [`specs/existing-functionality-stabilization.md`](specs/existing-functionality-stabilization.md)
-- Progress: Approved assessment; clean baseline `c7c98d9` on main.
-- Validation: Baseline npm check: 82 tests; Python: 22 tests; two UI state failures reproduced in isolation.
-- Next action: Implement and verify draft-safe Studio saving.
+- Progress: Draft-safe Studio save coordinator implemented; responses preserve newer edits and respect the editing context.
+- Validation: Stage 1 npm check: 88 tests; real isolated Studio browser checks verified typing during delayed saves and Save + next.
+- Next action: Implement and verify app action lifetime.
 
 ## Dance Card Studio synchronization repair
 
