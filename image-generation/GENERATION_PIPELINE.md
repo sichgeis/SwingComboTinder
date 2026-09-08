@@ -6,7 +6,7 @@ The implemented local UI and batch commands are documented in [`IMAGE_STUDIO.md`
 
 ## Request layout
 
-Send a multipart request through the selected direct OpenAI or LiteLLM connection to `POST /v1/images/edits`, with four ordered `image` fields:
+Send a multipart request through the selected direct OpenAI or LiteLLM connection to `POST /v1/images/edits`, with four ordered `image[]` fields:
 
 1. The move's `figures/<style>/<move>/teaching-frames/selected.png` — authoritative for pose and composition.
 2. `references/01-swingout-open.png` — style only.

@@ -8,7 +8,7 @@ The interface and complete move guides support German and English. German is the
 
 ## Quick start
 
-The project uses Node.js 22 and [Task](https://taskfile.dev/) 3. Run:
+The project uses Node.js 22, Python 3.11 or newer for transcript tooling and maintenance tests, and [Task](https://taskfile.dev/) 3. Run:
 
 ```sh
 task install
@@ -27,7 +27,7 @@ npm run dev
 | Command | Purpose |
 | --- | --- |
 | `task dev` | Start the Vite development server |
-| `task check` | Run linting, strict type checks, tests, and a production build |
+| `task check` | Run Studio/app linting, strict TypeScript checks, JavaScript/TypeScript and Python tests, and a production build |
 | `task build` | Create the production build in `dist/` |
 | `task preview` | Build and serve the production application locally |
 | `task studio` | Start the local Dance Card Studio |
@@ -50,6 +50,8 @@ task transcripts:download FIGURE=lindy/lindy-circle URL='https://youtu.be/P083vG
 ## Development workflow
 
 Current feature status, validation evidence, and the next action live in [`FEATURES.md`](FEATURES.md). Substantial approved work receives a dedicated specification under [`specs/`](specs/README.md); small fixes and routine maintenance remain intentionally lightweight. Repository-wide operating and delivery rules live in [`AGENTS.md`](AGENTS.md).
+
+`npm run check`, `task check`, and GitHub Actions use the same validation sequence. Studio browser JavaScript receives ESLint syntax and correctness checks; TypeScript sources receive strict type checks. Run `npm run test:python` for the maintenance tests alone.
 
 ## Content and image production
 
@@ -110,7 +112,7 @@ The application keeps its stateful control flow in `SwingThingController` and `L
 - Tap a card in either mode to switch between its illustrated front and move guide.
 - In Browse, horizontal navigation stays on the current front or detail side; scroll vertically on the back to read the complete guide.
 
-Deck focus, decisions, progress, and the last Browse position are stored locally. The application installs as an offline-capable PWA, automatically activates versioned releases, and checks for service-worker updates whenever an installed app returns to the foreground. Its share metadata includes a 1200 × 630 preview for messaging and social platforms.
+Deck focus, decisions, progress, and the last Browse position are stored locally. Decisions and navigation are persisted when selected; card animations only finish their presentation, so resetting or switching modes cannot replay an old action. The application installs as an offline-capable PWA, automatically activates versioned releases, and checks for service-worker updates whenever an installed app returns to the foreground. Its share metadata includes a 1200 × 630 preview for messaging and social platforms.
 
 ## Release
 

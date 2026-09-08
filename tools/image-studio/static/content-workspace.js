@@ -414,7 +414,7 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
   };
 
   const applyLoadedFigure = (id, loaded, resetSections = true) => {
-    contentState.editingContext += 1;
+    if (resetSections) contentState.editingContext += 1;
     contentState.activeContentId = id;
     sessionStorage.setItem(LAST_FIGURE_KEY, id);
     contentState.content = loaded.content;
@@ -684,6 +684,8 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
     const visible = visibleFigures();
     const currentIndex = visible.findIndex(({ id }) => id === contentState.activeContentId);
     const nextId = currentIndex >= 0 ? visible[currentIndex + 1]?.id : undefined;
+    const editingContext = contentState.editingContext;
+    const isCurrent = () => contentState.editingContext === editingContext;
     const pending = saves.save();
     updateContentHeader();
     contentMessage.className = "content-message";
@@ -711,13 +713,13 @@ export const createContentWorkspace = ({ request, escapeHtml, getFigures, onSave
     }
     try {
       await onSaved(result.id);
-      if (!result.applied || contentState.activeContentId !== result.id) return;
+      if (!result.applied || !isCurrent() || contentState.activeContentId !== result.id) return;
       await requestPreview();
-      if (advance && nextId && contentState.activeContentId === result.id && !contentIsDirty()) {
+      if (advance && nextId && isCurrent() && contentState.activeContentId === result.id && !contentIsDirty()) {
         await loadFigureContent(nextId);
       }
     } catch (error) {
-      if (contentState.activeContentId !== result.id) return;
+      if (!isCurrent() || contentState.activeContentId !== result.id) return;
       contentMessage.className = "content-message error";
       contentMessage.textContent = `Saved, but refresh failed: ${error.message}`;
     }

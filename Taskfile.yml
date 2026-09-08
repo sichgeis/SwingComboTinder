@@ -48,10 +48,9 @@ tasks:
       - npm run preview -- {{.CLI_ARGS}}
 
   check:
-    desc: Run linting, type checks, tests, and the production build
+    desc: Run linting, type checks, JavaScript/TypeScript and Python tests, and the production build
     deps: [install]
     cmds:
-      - python3 -m unittest discover -s tools/transcripts -p 'test_*.py'
       - npm run check
 
   lint:

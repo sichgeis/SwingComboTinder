@@ -1,6 +1,6 @@
 # Dance Card Studio synchronization repair
 
-- Status: Approved
+- Status: Done
 - Approved: 2026-07-18
 - Goal: Make every completed Studio mutation visible immediately without a browser refresh while preserving unsaved Content drafts.
 

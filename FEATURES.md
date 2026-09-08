@@ -4,15 +4,15 @@ This file is the compact current-work surface for Swing Thing. Detailed accepted
 
 ## Existing-functionality stabilization
 
-- Status: In progress
+- Status: Done
 - Approved: 2026-09-08
 - Goal: Preserve edits and session intent across asynchronous UI actions and make local/CI validation consistent.
 - Scope: Draft-safe Studio saves, stale app-action cancellation, focused regression tests, Studio JavaScript linting, Python checks in CI, and documentation reconciliation.
 - Non-goals: No new product features, providers, dependencies, framework migration, catalog caching, or paid generation.
 - Specification: [`specs/existing-functionality-stabilization.md`](specs/existing-functionality-stabilization.md)
-- Progress: Draft-safe Studio saving and cancelable app transitions implemented. Decisions persist immediately; obsolete timers cannot change a new session.
-- Validation: Stage 2 npm check: 94 tests; isolated Studio delayed-save and phone-viewport app gesture/reset/Browse checks passed.
-- Next action: Unify validation and reconcile documentation.
+- Progress: Completed all three stages. Studio saves preserve newer edits and editing context; app transitions cannot replay old actions; npm/Task/CI share the complete check sequence.
+- Validation: `npm run check` passed under Node 22.17.1 and Node 26.8.1: 94 JavaScript/TypeScript tests in 29 files, 22 Python tests, ESLint including Studio JavaScript, strict TypeScript checks, and PWA build. Isolated Studio delayed-save/Save + next checks and phone-viewport app swipe/reset/Browse checks passed. ESLint negative probes confirmed coverage; Task dry-run confirmed the shared entry point.
+- Next action: None; use the existing workflows normally.
 
 ## Dance Card Studio synchronization repair
 
@@ -184,7 +184,7 @@ This file is the compact current-work surface for Swing Thing. Detailed accepted
 - Maturity: Draft; implementation is not authorized.
 - Goal: Potentially add durable catalog-wide copy review state only if real cockpit usage demonstrates that derived attention facts are insufficient.
 - Scope: The completed editorial cockpit now owns maintenance filters and Save + next. Remaining draft ideas are durable review state, change summaries, and selected-figure artwork controls.
-- Dependency: Reassess after the approved editorial core is implemented; its usability and architecture may change or eliminate these requirements.
+- Dependency: Reassess only when usage of the completed editorial core and cockpit demonstrates a need for durable review state.
 - Specification: [`specs/content-studio-maintenance-workspace.md`](specs/content-studio-maintenance-workspace.md)
 - Next action: None until cockpit usage produces evidence for durable review state.
 

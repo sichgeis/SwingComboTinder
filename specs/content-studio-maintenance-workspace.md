@@ -77,7 +77,7 @@ These are prompts for later refinement, not approved acceptance criteria:
 
 ## Dependency and decision boundary
 
-Do not implement this draft as part of the approved editorial core. Revisit it only after Option A is implemented and has been used on real figure edits. Moving this specification to Approved requires an explicit new decision based on those findings.
+Do not implement this draft as part of the approved editorial core. The editorial core and cockpit are complete. Revisit this draft only when real figure editing demonstrates a need for durable review state. Moving this specification to Approved requires an explicit new decision based on those findings.
 
 ## Progress
 
@@ -85,4 +85,4 @@ Do not implement this draft as part of the approved editorial core. Revisit it o
 
 ## Next action
 
-After Option A is implemented and exercised, review its workflow and architecture against the open questions in this draft.
+None until usage of the completed editorial core and cockpit demonstrates a need for durable review state.
