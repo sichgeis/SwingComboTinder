@@ -12,6 +12,7 @@ import {
   type Session
 } from "../domain/session";
 import type { LocalSessionStore } from "../infrastructure/local-session-store";
+import { PendingCardAction } from "./pending-card-action";
 import { classifyCardGesture } from "./card-gesture";
 import { adjacentBrowseIndex, figuresForBrowsing } from "./browse-deck";
 import { escapeHtml, familyLabel, renderCardMarkup, renderGuideSections, styleMeta, videoKindLabel, webResourceKindLabel } from "./card-presentation";
@@ -41,8 +42,8 @@ export class SwingThingController {
   private browsePointer: PointerStart | undefined;
   private modePointer: PointerStart | undefined;
   private touchStart: TouchPoint | undefined;
-  private animating = false;
-  private browseAnimating = false;
+  private readonly buildTransition = new PendingCardAction();
+  private readonly browseTransition = new PendingCardAction();
   private cardFlipped = false;
   private browseCardFlipped = false;
   private suppressModeClick = false;
@@ -160,6 +161,7 @@ export class SwingThingController {
   }
 
   private showView(view: HTMLElement): void {
+    if (view !== this.deckView) this.buildTransition.cancel();
     this.buildView = view;
     if (this.mode === "build") {
       for (const section of [this.welcomeView, this.deckView, this.resultsView]) section.hidden = section !== view;
@@ -179,6 +181,7 @@ export class SwingThingController {
 
   private showMode(mode: AppMode): void {
     if (this.mode === mode) return;
+    this.cancelCardActions();
     this.mode = mode;
     this.cueDialog.close();
     this.browseView.hidden = mode !== "browse";
@@ -189,10 +192,23 @@ export class SwingThingController {
     document.body.classList.toggle("deck-active", mode === "build" && this.buildView === this.deckView);
     this.updateModeControls();
     if (mode === "browse") this.renderBrowse();
+    else if (this.buildView === this.deckView) this.renderDeck();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  private cancelCardActions(): void {
+    this.buildTransition.cancel();
+    this.browseTransition.cancel();
+    this.pointer = undefined;
+    this.browsePointer = undefined;
+    this.modePointer = undefined;
+    this.touchStart = undefined;
+    this.activeCard.classList.remove("dragging");
+    this.browseCard.classList.remove("dragging");
+  }
+
   private startDeck(fresh: boolean): void {
+    this.cancelCardActions();
     if (fresh) {
       const styles = this.selectedFocusStyles();
       if (styles.length === 0) { this.showToast(this.t("choiceNeeded")); return; }
@@ -215,6 +231,8 @@ export class SwingThingController {
   }
 
   private renderDeck(): void {
+    this.buildTransition.cancel();
+    this.pointer = undefined;
     const deck = this.activeMoves();
     if (this.session.index >= deck.length) { this.showResults(); return; }
     const move = deck[this.session.index];
@@ -232,13 +250,13 @@ export class SwingThingController {
     this.query<HTMLElement>("#cardCount").textContent = `${String(this.session.index + 1).padStart(2, "0")} / ${deck.length}`;
     this.query<HTMLElement>("#deckFocus").textContent = this.session.styles.map((style) => styleMeta[style].short).join(" + ");
     this.query<HTMLElement>("#progressBar").style.width = `${(this.session.index / deck.length) * 100}%`;
-    this.animating = false;
   }
 
   private decide(action: BuildChoice): void {
     const move = this.activeMoves()[this.session.index];
-    if (this.animating || !move) return;
-    this.animating = true;
+    if (this.buildTransition.pending || !move) return;
+    this.session = reconcileSession(recordDecision(this.session, move, action), this.activeMoves());
+    this.saveSession();
     const transforms: Record<BuildChoice, string> = {
       pass: "translate(-145%, 18px) rotate(-18deg)", keep: "translate(145%, 18px) rotate(18deg)", star: "translate(0, -130%) rotate(-3deg)"
     };
@@ -246,15 +264,11 @@ export class SwingThingController {
     this.activeCard.style.transform = transforms[action];
     this.activeCard.style.opacity = "0";
     navigator.vibrate?.(action === "star" ? [12, 25, 12] : 12);
-    window.setTimeout(() => {
-      this.session = reconcileSession(recordDecision(this.session, move, action), this.activeMoves());
-      this.saveSession();
-      this.renderDeck();
-    }, 270);
+    this.buildTransition.schedule(270, () => this.renderDeck());
   }
 
   private undo(): void {
-    if (this.animating || this.session.history.length === 0) return;
+    if (this.buildTransition.pending || this.session.history.length === 0) return;
     this.session = undoDecision(this.session);
     this.saveSession();
     this.renderDeck();
@@ -262,7 +276,7 @@ export class SwingThingController {
   }
 
   private toggleCard(): void {
-    if (this.animating) return;
+    if (this.buildTransition.pending) return;
     this.cardFlipped = !this.cardFlipped;
     this.activeCard.classList.toggle("is-flipped", this.cardFlipped);
     this.activeCard.setAttribute("aria-pressed", String(this.cardFlipped));
@@ -275,6 +289,8 @@ export class SwingThingController {
   }
 
   private renderBrowse(entryDirection?: "left" | "right"): void {
+    this.browseTransition.cancel();
+    this.browsePointer = undefined;
     const preserveDetailView = entryDirection !== undefined && this.browseCardFlipped;
     const deck = this.browseMoves();
     const empty = this.query<HTMLElement>("#browseEmpty");
@@ -284,7 +300,6 @@ export class SwingThingController {
     if (deck.length === 0) {
       this.browseIndex = 0;
       this.store.saveBrowseIndex(0);
-      this.browseAnimating = false;
       return;
     }
 
@@ -300,11 +315,10 @@ export class SwingThingController {
     this.query<HTMLElement>("#browseCardCount").textContent = `${String(this.browseIndex + 1).padStart(2, "0")} / ${deck.length}`;
     this.query<HTMLElement>("#browseProgressBar").style.width = `${((this.browseIndex + 1) / deck.length) * 100}%`;
     this.store.saveBrowseIndex(this.browseIndex);
-    this.browseAnimating = false;
   }
 
   private toggleBrowseCard(): void {
-    if (this.browseAnimating) return;
+    if (this.browseTransition.pending) return;
     const move = this.browseMoves()[this.browseIndex];
     if (!move) return;
     this.browseCardFlipped = !this.browseCardFlipped;
@@ -324,14 +338,12 @@ export class SwingThingController {
 
   private browse(direction: "previous" | "next"): void {
     const deck = this.browseMoves();
-    if (this.browseAnimating || deck.length < 2) return;
-    this.browseAnimating = true;
+    if (this.browseTransition.pending || deck.length < 2) return;
+    this.browseIndex = adjacentBrowseIndex(this.browseIndex, deck.length, direction);
+    this.store.saveBrowseIndex(this.browseIndex);
     const leavingDirection = direction === "next" ? "left" : "right";
     this.browseCard.classList.add(`leaving-${leavingDirection}`);
-    window.setTimeout(() => {
-      this.browseIndex = adjacentBrowseIndex(this.browseIndex, deck.length, direction);
-      this.renderBrowse(direction === "next" ? "right" : "left");
-    }, 210);
+    this.browseTransition.schedule(210, () => this.renderBrowse(direction === "next" ? "right" : "left"));
   }
 
   private resetStamps(): void {
@@ -480,11 +492,13 @@ export class SwingThingController {
   }
 
   private resetToWelcome(message?: string): void {
+    this.cancelCardActions();
     this.session = createSession(this.session.styles);
     this.saveSession();
     this.syncFocusControls();
     this.updateResumeButton();
     this.showView(this.welcomeView);
+    if (this.mode === "browse") this.renderBrowse();
     if (message) this.showToast(message);
   }
 
@@ -530,7 +544,7 @@ export class SwingThingController {
 
     this.deckStage.addEventListener("pointerdown", (event) => {
       if (!(event.target instanceof Element) || !event.target.closest("#activeCard")) return;
-      if (this.animating || (event.target instanceof Element && event.target.closest("a, button"))) return;
+      if (this.buildTransition.pending || (event.target instanceof Element && event.target.closest("a, button"))) return;
       this.pointer = {
         id: event.pointerId,
         x: event.clientX,
@@ -564,7 +578,7 @@ export class SwingThingController {
 
     this.browseStage.addEventListener("pointerdown", (event) => {
       if (!(event.target instanceof Element) || !event.target.closest("#browseCard")) return;
-      if (this.browseAnimating || event.target.closest("a, button")) return;
+      if (this.browseTransition.pending || event.target.closest("a, button")) return;
       this.browsePointer = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY };
       if (!this.browseCardFlipped) {
         try { this.browseCard.setPointerCapture(event.pointerId); } catch { /* Window handlers are the fallback. */ }
