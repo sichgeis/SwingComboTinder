@@ -2,6 +2,18 @@
 
 This file is the compact current-work surface for Swing Thing. Detailed accepted behavior belongs in an approved specification under [`specs/`](specs/); implemented behavior remains authoritative in source code and tests.
 
+## Maintenance milestone 2026-10
+
+- Status: In progress
+- Approved: 2026-10-21
+- Goal: Close known dependency advisories and establish a reproducible, maintained local baseline.
+- Scope: Compatible dependency upgrades, Node 24 LTS alignment, removal of the legacy CSV transcript importer, documentation, automated and browser validation, local commits.
+- Non-goals: No product redesign, provider or credential changes, artwork/data deletion, paid requests, pushes, deployments, or releases.
+- Specification: [`specs/maintenance-milestone-2026-10.md`](specs/maintenance-milestone-2026-10.md)
+- Progress: Approved scope recorded; baseline main commit is `6f4a92e9da1e0a4f333dfd863ee3015eb55b7e62`, with a clean working tree.
+- Validation: Baseline check passed: 94 JS/TS tests, 22 Python tests, lint, strict type checks and production build; npm audit reports 13 affected packages.
+- Next action: Upgrade the compatible dependency stack and align Node 24 LTS.
+
 ## Existing-functionality stabilization
 
 - Status: Done
