@@ -22,8 +22,8 @@ Preserve all 42 cards, bilingual copy, Build/Browse behavior, session storage, P
 
 ## Stages
 
-1. In progress: Upgrade dependencies and align Node 24 LTS; validate automated checks and audit.
-2. Pending: Remove legacy CSV import and reconcile current documentation; validate retained transcript tooling.
+1. Completed: Upgrade dependencies and align Node 24 LTS; validate automated checks and audit.
+2. In progress: Remove legacy CSV import and reconcile current documentation; validate retained transcript tooling.
 3. Pending: Verify app, Studio and PWA; record the milestone and final evidence.
 
 ## Baseline evidence
@@ -34,13 +34,14 @@ The migration validation passed 94 JS/TS tests and 22 Python tests, ESLint, stri
 
 - Existing UI and architecture fit the application; no rewrite is needed.
 - The user's no-push/no-deployment boundary overrides generic skill delivery defaults. The repository agreement keeps this sequential work on main.
+- Vite 8 defaults to a newer browser baseline; explicitly retain the Vite 7 targets (Chrome/Edge 107, Firefox 104, Safari 16) to avoid silently dropping older phones. ESLint 10 required preserving the caught error as `cause` in teaching-pose recovery; no lint rules were disabled.
 - No material blocker. If an advisory cannot be resolved within the compatible approved stack, document the evidence instead of suppressing it.
 
 ## Validation
 
-- Automated: Pending upgraded-stack checks.
+- Automated: Node 24.22.0; Vite 8.3.5, Vitest 5.0.5, ESLint 10.13.0, TypeScript 6.0.3, sharp 0.35.5. `npm audit fix` resolved the remaining transitive issues; zero vulnerabilities. Upgraded `npm run check` passed 94 JS/TS and 22 Python tests, lint, strict type checks and PWA build.
 - Browser: Pending upgraded-stack app/Studio/PWA checks.
 
 ## Next action
 
-Upgrade the compatible dependency stack and align Node 24 LTS.
+Remove the legacy CSV importer and reconcile current documentation.

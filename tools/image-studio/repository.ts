@@ -212,7 +212,7 @@ export const swapTeachingPose = async (figure: FigureRecord, relativePath: strin
       atomicReplace(alternative.absolutePath, alternativeContent)
     ]);
     if (restored.some((result) => result.status === "rejected")) {
-      throw new Error(`Teaching pose swap failed and could not be fully restored: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`Teaching pose swap failed and could not be fully restored: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
     throw error;
   }

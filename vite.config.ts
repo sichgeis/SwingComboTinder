@@ -4,6 +4,8 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   base: "/SwingComboTinder/",
+  // Keep the Vite 7 browser baseline when upgrading the build toolchain.
+  build: { target: ["chrome107", "edge107", "firefox104", "safari16"] },
   plugins: [
     imagetools(),
     VitePWA({

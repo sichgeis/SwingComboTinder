@@ -10,9 +10,9 @@ This file is the compact current-work surface for Swing Thing. Detailed accepted
 - Scope: Compatible dependency upgrades, Node 24 LTS alignment, removal of the legacy CSV transcript importer, documentation, automated and browser validation, local commits.
 - Non-goals: No product redesign, provider or credential changes, artwork/data deletion, paid requests, pushes, deployments, or releases.
 - Specification: [`specs/maintenance-milestone-2026-10.md`](specs/maintenance-milestone-2026-10.md)
-- Progress: Approved scope recorded; baseline main commit is `6f4a92e9da1e0a4f333dfd863ee3015eb55b7e62`, with a clean working tree.
-- Validation: Baseline check passed: 94 JS/TS tests, 22 Python tests, lint, strict type checks and production build; npm audit reports 13 affected packages.
-- Next action: Upgrade the compatible dependency stack and align Node 24 LTS.
+- Progress: Compatible dependency stack upgraded; Node 24.22.0 pinned for local use and CI. Legacy CSV importer cleanup is next.
+- Validation: Upgraded check passed: 94 JS/TS tests, 22 Python tests, lint, strict type checks and PWA build. npm audit reports zero vulnerabilities.
+- Next action: Remove the legacy CSV importer and reconcile current documentation.
 
 ## Existing-functionality stabilization
 
