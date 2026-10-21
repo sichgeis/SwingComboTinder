@@ -4,15 +4,15 @@ This file is the compact current-work surface for Swing Thing. Detailed accepted
 
 ## Maintenance milestone 2026-10
 
-- Status: In progress
+- Status: Done
 - Approved: 2026-10-21
 - Goal: Close known dependency advisories and establish a reproducible, maintained local baseline.
 - Scope: Compatible dependency upgrades, Node 24 LTS alignment, removal of the legacy CSV transcript importer, documentation, automated and browser validation, local commits.
 - Non-goals: No product redesign, provider or credential changes, artwork/data deletion, paid requests, pushes, deployments, or releases.
 - Specification: [`specs/maintenance-milestone-2026-10.md`](specs/maintenance-milestone-2026-10.md)
-- Progress: Compatible dependency stack upgraded; Node 24.22.0 pinned for local use and CI. Legacy CSV importer, its 8 tests and 2 Task commands removed; current documentation reconciled.
-- Validation: Upgraded check passed: 94 JS/TS tests, 22 Python tests, lint, strict type checks and PWA build. npm audit reports zero vulnerabilities.
-- Next action: Verify clean installation, app, Studio, PWA and imported asset checksums.
+- Progress: Compatible stack upgraded and audited; Node 24.22.0 pinned locally and in CI. Legacy CSV importer, its 8 tests and 2 Task commands removed; documentation reconciled. Completed locally on main; no push or deployment.
+- Validation: Clean `npm ci` and full check pass: 94 JS/TS tests, 14 retained Python tests, lint, strict type checks and PWA build. Full npm audit: zero vulnerabilities. Real browser app/Studio checks and server-offline PWA reload/resume pass; 42 production card images and 121 Studio image URLs verified. All 132 imported extras retain manifest checksums.
+- Next action: None; milestone complete. Publication requires a separate user decision.
 
 ## Existing-functionality stabilization
 
