@@ -54,14 +54,5 @@ The provider chain is deliberately limited to the ignored local cache and the fr
 transcription, or reads an API key. Captions may be automatic, incomplete, unavailable, or wrong;
 the Markdown files are research evidence rather than authoritative teaching copy.
 
-## Legacy batch import
-
-`import_transcripts.py` remains available for the older CSV-oriented sibling-project output:
-
-```sh
-task transcripts:plan SOURCE=/path/to/output
-task transcripts:import SOURCE=/path/to/output
-```
-
-Both tools keep production code independent of transcripts. When using transcript evidence to edit
-a card, follow [`figures/CARD_BACK_STYLE_GUIDE.md`](../../figures/CARD_BACK_STYLE_GUIDE.md).
+The downloader keeps production code independent of transcripts. When using transcript evidence to
+edit a card, follow [`figures/CARD_BACK_STYLE_GUIDE.md`](../../figures/CARD_BACK_STYLE_GUIDE.md).

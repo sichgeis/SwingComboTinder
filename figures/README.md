@@ -31,17 +31,6 @@ The Content workspace in `task studio` provides the same single-URL workflow und
 transcripts** for the selected figure. Studio downloads are named from the original YouTube title,
 listed with their repository-relative filesystem path, and remain research files outside `figure.ts`.
 
-The earlier sibling-project batch output can still be previewed or imported with:
-
-```sh
-task transcripts:plan
-task transcripts:import
-task transcripts:import SOURCE=/custom/transcript/output
-```
-
-The importer reads completed entries from `index.csv`, preserves filenames and metadata, skips
-identical files, and refuses to replace differing files unless `OVERWRITE=1` is supplied.
-
 When transcripts are used to write or revise the bilingual card copy, follow the
 [`card-back style guide`](CARD_BACK_STYLE_GUIDE.md). It defines the German-first synthesis workflow,
 Swing Denglisch, spatial precision, compact section structure, English adaptation, remember cues,

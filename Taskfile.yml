@@ -3,7 +3,6 @@ version: "3"
 vars:
   MODE: '{{default "missing" .MODE}}'
   CONCURRENCY: '{{default "3" .CONCURRENCY}}'
-  TRANSCRIPT_SOURCE: '{{default "../swing-yt-transcript-downloader/swing_transcripts_full" .SOURCE}}'
   TRANSCRIPT_LANGUAGE: '{{default "en" .LANGUAGE}}'
 
 tasks:
@@ -92,26 +91,10 @@ tasks:
       - npm run images:generate -- --mode {{.MODE}} --dry-run {{.CLI_ARGS}}
 
   images:generate:
-    desc: Generate an image batch through LiteLLM (MODE=missing|marked|all|selected)
+    desc: Generate an image batch through the configured provider (MODE=missing|marked|all|selected)
     deps: [install]
     cmds:
       - npm run images:generate -- --mode {{.MODE}} --concurrency {{.CONCURRENCY}} {{.CLI_ARGS}}
-
-  transcripts:plan:
-    desc: Preview importing completed tutorial transcripts into figure packages
-    cmds:
-      - >-
-        python3 tools/transcripts/import_transcripts.py
-        --source {{shellQuote .TRANSCRIPT_SOURCE}}
-        --dry-run
-
-  transcripts:import:
-    desc: Import completed tutorial transcripts into figure packages
-    cmds:
-      - >-
-        python3 tools/transcripts/import_transcripts.py
-        --source {{shellQuote .TRANSCRIPT_SOURCE}}
-        {{if .OVERWRITE}}--overwrite{{end}}
 
   transcripts:download:
     desc: Download free hosted YouTube captions directly into one figure package
