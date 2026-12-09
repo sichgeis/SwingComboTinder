@@ -8,7 +8,7 @@ The interface and complete move guides support German and English. German is the
 
 ## Quick start
 
-The project uses Node.js 24 LTS (pinned in `.nvmrc`), Python 3.11 or newer for transcript tooling and maintenance tests, and [Task](https://taskfile.dev/) 3. Run:
+The project uses Node.js 24 LTS (pinned in `.nvmrc`), Python 3.11 or newer for the transcript tool and its tests, and [Task](https://taskfile.dev/) 3. Run:
 
 ```sh
 nvm install

@@ -19,6 +19,8 @@ export type CountPattern = (typeof countPatterns)[number];
 export const motionKinds = ["linear", "rotational", "circular", "vertical", "travel"] as const;
 export type MotionKind = (typeof motionKinds)[number];
 
+// "closed" (offset V-shaped Lindy/Shag hold) and "side-by-side" (parallel, facing the same way,
+// e.g. Charleston) are distinct positions; neither implies a specific contact or hand hold.
 export const endPositions = ["open", "closed", "side-by-side", "wrapped", "tandem"] as const;
 export type EndPosition = (typeof endPositions)[number];
 
