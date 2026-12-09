@@ -4,7 +4,7 @@ A phone-first Swing vocabulary refresher for building and browsing a focused dec
 
 The interface and complete move guides support German and English. German is the default, while canonical figure names remain unchanged. Selected guides include curated tutorials, technique lessons, variations, and historical context.
 
-[Open Swing Thing](https://sichgeis.github.io/SwingComboTinder/)
+[Open Swing Thing](https://sichgeis.github.io/SwingComboTinder/) · [Goals](GOALS.md)
 
 ## Quick start
 
@@ -51,9 +51,9 @@ task transcripts:download FIGURE=lindy/lindy-circle URL='https://youtu.be/P083vG
 
 ## Development workflow
 
-Current feature status, validation evidence, and the next action live in [`FEATURES.md`](FEATURES.md). Substantial approved work receives a dedicated specification under [`specs/`](specs/README.md); small fixes and routine maintenance remain intentionally lightweight. Repository-wide operating and delivery rules live in [`AGENTS.md`](AGENTS.md).
+What Swing Thing is for and how changes are weighed lives in [`GOALS.md`](GOALS.md); agent and delivery rules live in [`AGENTS.md`](AGENTS.md). Work happens on branches and is squash-merged to `main`; GitHub issues carry open work.
 
-`npm run check`, `task check`, and GitHub Actions use the same validation sequence. Studio browser JavaScript receives ESLint syntax and correctness checks; TypeScript sources receive strict type checks. Run `npm run test:python` for the maintenance tests alone.
+`npm run check`, `task check`, and GitHub Actions use the same validation sequence. Studio browser JavaScript receives ESLint syntax and correctness checks; TypeScript sources receive strict type checks. Run `npm run test:python` for the transcript tooling tests alone.
 
 ## Content and image production
 
@@ -118,4 +118,16 @@ Deck focus, decisions, progress, and the last Browse position are stored locally
 
 ## Release
 
-Every push to `main` runs `npm run check` in GitHub Actions and publishes the generated `dist/` artifact to GitHub Pages. Dependencies, local `.env` files, unpromoted or archived image output, and build output are intentionally not committed.
+Every push to `main` runs `npm run check` in GitHub Actions and publishes the generated `dist/` artifact to GitHub Pages, so merging a pull request releases it. Dependencies, local `.env` files, unpromoted or archived image output, and build output are intentionally not committed.
+
+## Documentation
+
+| Document | Purpose |
+| --- | --- |
+| [`GOALS.md`](GOALS.md) | Purpose, qualities, trade-offs, and non-goals |
+| [`AGENTS.md`](AGENTS.md) | Agent workflow, guardrails, delivery, and release rules |
+| [`figures/README.md`](figures/README.md) | Figure package format and add/rework workflow |
+| [`figures/CARD_BACK_STYLE_GUIDE.md`](figures/CARD_BACK_STYLE_GUIDE.md) | Writing bilingual card-back copy |
+| [`image-generation/IMAGE_STUDIO.md`](image-generation/IMAGE_STUDIO.md) | Studio configuration, batches, and promotion |
+| [`image-generation/GENERATION_PIPELINE.md`](image-generation/GENERATION_PIPELINE.md) | Image-generation pipeline contract |
+| [`tools/transcripts/README.md`](tools/transcripts/README.md) | Transcript downloader usage |

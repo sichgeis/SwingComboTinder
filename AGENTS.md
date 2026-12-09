@@ -1,62 +1,54 @@
-# Repository Working Agreement
+# Working on Swing Thing
 
-## Product and sources of truth
+Swing Thing is Christian's phone-first, offline-capable Swing vocabulary refresher: a
+Vite/TypeScript PWA published to GitHub Pages, its self-contained figure packages, and a
+local Dance Card Studio for content and artwork.
 
-Swing Thing is a phone-first, offline-capable Swing vocabulary refresher. Preserve its German/English experience, self-contained figure packages, local-first session state, and touch-friendly Build and Browse workflows.
+## Start a task
 
-Use repository evidence in this order:
+Read [README](README.md) for orientation and [GOALS](GOALS.md) for what Swing Thing is
+for and how we weigh simplicity. For figure content or artwork also read
+[figures/README.md](figures/README.md), the
+[card-back style guide](figures/CARD_BACK_STYLE_GUIDE.md) and
+[image-generation/IMAGE_STUDIO.md](image-generation/IMAGE_STUDIO.md). Use the GitHub
+issue, the source code and the tests to establish intended behavior. Check Git status
+and preserve unrelated changes.
 
-1. Source code, tests, and runtime configuration describe implemented behavior.
-2. An approved feature specification under `specs/` defines accepted scope that is being implemented.
-3. `FEATURES.md` owns feature status, progress, validation evidence, blockers, and the next action.
-4. `README.md` describes the current product and developer entry points.
-5. `figures/README.md` and `image-generation/` own their specialized content and artwork workflows.
+## Code, tests, and documentation
 
-When these disagree, do not silently choose the convenient version. Reconcile the durable documentation as part of the same coherent change or ask when product meaning is unclear.
+Most code changes do not need a documentation change; the source code and tests are the
+source of truth.
 
-## Start of task
+- **Goals:** [GOALS.md](GOALS.md) is the yardstick for changes and trade-offs. Change it only with Christian's explicit approval of the exact text.
+- **Behavior changes:** Express intended behavior in code and focused tests. Implement the smallest usable slice.
+- **Optional docs (create only when warranted — never as empty placeholders):**
+  - `docs/decisions.md`: Create or update only when Christian explicitly settles a non-obvious architectural or product guardrail where someone reading the code and tests could otherwise guess wrong, re-litigate the choice, or try to "fix" an intentional constraint (2–4 lines, current state only; link to enforcing source files and relevant issue/PR; rewrite or remove in place when changed — never append).
+  - `docs/architecture.md`: Create only when real system or security boundaries outgrow the architecture list in the README and warrant a concise map with links into the code.
+  - `docs/operations.md`: Create only when deployment, rollback or diagnostics become more than the automatic Pages workflow.
+- **No process ballast in Git:** Do not commit per-feature prose specs, `FEATURES.md`, field/method enumerations, narrated control flow, implementation plans, research notes or run logs. The GitHub issue and pull request carry plans, progress, decisions and sanitized evidence. The last spec-driven state is tagged `pre-lean-balance`.
+- **Inline comments:** Default to no comment. Write 1–4 lines only for a constraint, external quirk or invariant the code cannot show.
+- **Language:** Code and documentation in English; the app and its card copy are German-first with complete English.
 
-- Read this file, `README.md`, and `FEATURES.md`, then the relevant approved specification and specialized documentation.
-- Run `git status --short --branch` and preserve every unrelated staged, unstaged, or untracked change.
-- Work directly on `main` unless the user explicitly requests isolation or concurrent work makes a branch necessary.
-- Identify the smallest coherent increment and the validation appropriate to it before editing.
+## Guardrails
 
-## Specification-driven feature workflow
+- **Paid image generation only on request:** `task images:generate` and Studio generation call a paid provider with local credentials. Run them only on Christian's explicit instruction, never as validation; use `task images:plan` (dry run) or the tests instead.
+- **Only promoted artwork is versioned:** Of generated images, commit only `figures/<style>/<id>/generated/current.png`. Candidates, run metadata, archived masters and `.env` stay local (enforced by `.gitignore`).
 
-- Small fixes, content corrections, and straightforward maintenance do not require a dedicated specification.
-- Substantial user-flow, data-model, architecture, provider, or multi-stage work starts as a `FEATURES.md` entry with status `Proposed`.
-- Give a complex feature its own `specs/<feature>.md`. Keep options and discovery separate from accepted requirements until the user chooses a direction.
-- Only explicit user approval changes a feature or specification to `Approved` and authorizes implementation within its stated scope and non-goals.
-- Use `In progress`, `Blocked`, and `Done` literally. A blocked feature records the material blocker; an active feature has exactly one next action.
+## Issues, PRs, and releases
 
-After approval, repeat this bounded loop without reopening routine in-scope decisions:
+- **Issues:** Use GitHub issues for parked ideas, bugs, multi-step work or open decisions. Small, clear one-shot changes do not need an issue. Close linked issues via `Closes #N`. No Jira references.
+- **Branches and PRs:** Work on a branch and open a pull request against `main` with a short summary of what changed, why, and what was verified (or skipped). Squash-merge keeps `main` linear.
+- **End-to-end delivery (default):** A requested software or content change is delivered end-to-end unless Christian explicitly asks to stop at the PR: implement with focused tests, run the local checks, open the PR, run an independent code review (another model or a fresh coding-agent pass), fix real findings, re-run the checks, and squash-merge to `main`. Also stop at the PR when Christian holds a change back or when a missing decision needs his input.
+- **Releases (direct rollout):** Every push to `main` runs `npm run check` in GitHub Actions and, if it passes, publishes `dist/` to GitHub Pages; the installed PWA picks up the new version automatically. A squash-merge is therefore a release. There are no release tags. Do not monitor the workflow routinely; if a deployment failure is reported, fix it through a normal PR.
 
-1. Implement the next coherent increment.
-2. Run focused checks and the canonical validation appropriate to the increment.
-3. Update the specification and `FEATURES.md` with progress, evidence, decisions when needed, and exactly one next action.
-4. Review the diff and create a focused commit when authorized.
-5. Continue until acceptance passes or a material decision falls outside the approval envelope.
+## Verify
 
-Ask before changing approved product meaning, scope, non-goals, privacy, permissions, paid providers, dependencies, destructive data handling, external communication, or release authority.
+Run `npm run check` (or `task check`) before opening a pull request: lint, strict type
+checks, JS/TS and Python tests, and the production build. Gestures, responsive layout,
+PWA installation and Studio interactions may need a manual browser check; report it
+honestly when skipped. Never claim an unrun check passed.
 
-## Validation
+## Privacy and secrets
 
-- Prefer `npm run check` for application and tooling changes; it runs lint, strict type checks, tests, and the production build.
-- Use focused tests while iterating, but do not report completion without the relevant canonical validation.
-- Gesture behavior, responsive layout, installation, and other visual interactions may still require explicit browser or device verification. Record manual checks honestly in the active specification.
-- Image generation makes paid external requests and requires local credentials. Do not run it merely as validation; use dry planning or existing tests unless the user authorized a real generation run.
-
-## Delivery workflow
-
-- Treat every requested code, content, configuration, or documentation change as authorization to commit it, push `main`, and release it to GitHub Pages unless a more specific workflow instruction limits that authority.
-- Commit each coherent change with a descriptive message and push it to `origin/main`.
-- A push to `main` triggers the GitHub Pages workflow and publishes the site automatically. After a successful push, do not routinely monitor the workflow or verify the public site unless the user explicitly requests it.
-- If `main` must be updated against its remote counterpart, rebase rather than creating a merge commit.
-- If a deployment failure is reported or otherwise discovered, investigate and fix it directly on `main`, then push the correction.
-
-## Safety and handoff
-
-- This is a personal, fast-moving app. Favor a working live improvement over branch or release ceremony.
-- Never discard user work or commit secrets, dependencies, generated `dist/` output, caches, local machine files, or unpromoted image candidates.
-- Leave repository state recoverable by updating the active specification and `FEATURES.md` before handoff. Record validation actually run, any blocker, and the single next action.
-- A feature is `Done` only when its acceptance conditions pass and lasting behavior is reflected in the appropriate current source of truth.
+Never commit secrets, `.env` files, API keys, dependencies, `dist/`, caches or unpromoted
+image output. Deck progress stays in the browser; the app has no backend.
