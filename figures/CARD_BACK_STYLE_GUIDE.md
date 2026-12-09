@@ -1,8 +1,8 @@
 # Style guide for bilingual card backs
 
 This guide defines how transcript research becomes the compact German and English teaching copy on
-the back of a Swing Thing card. It complements the structural format in
-[`../specs/flexible-bilingual-card-guides.md`](../specs/flexible-bilingual-card-guides.md).
+the back of a Swing Thing card. It complements the structural guide format described in
+[`README.md`](README.md).
 
 The goal is not to turn a card into a complete dance lesson. A good card gives a dancer a precise,
 memorable model of the figure: what changes, when it changes, where the energy goes, what Lead and
